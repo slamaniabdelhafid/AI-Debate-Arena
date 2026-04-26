@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Debate Arena</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Azeret+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#06060a;
+  --surface:#0d0d14;
+  --surface2:#14141e;
+  --surface3:#1b1b28;
+  --border:rgba(255,255,255,0.06);
+  --border-hover:rgba(255,255,255,0.12);
+
+  --pro:#00e5a0;
+  --pro-dim:rgba(0,229,160,0.06);
+  --pro-border:rgba(0,229,160,0.18);
+  --pro-glow:rgba(0,229,160,0.12);
+
+  --con:#ff4d6d;
+  --con-dim:rgba(255,77,109,0.06);
+  --con-border:rgba(255,77,109,0.18);
+  --con-glow:rgba(255,77,109,0.12);
+
+  --judge:#f5c542;
+  --judge-dim:rgba(245,197,66,0.06);
+  --judge-border:rgba(245,197,66,0.2);
+
+  --accent:#7b61ff;
+  --accent2:#a855f7;
+  --text:#ddddf0;
+  --muted:#55556a;
+  --muted2:#3a3a50;
+}
+
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Azeret Mono',monospace;
+  font-size:14px;
+  line-height:1.7;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* === Animated background === */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 10%, rgba(123,97,255,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(0,229,160,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 60% at 75% 10%, rgba(255,77,109,0.04) 0%, transparent 50%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* Animated grid lines */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+  z-index:0;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+}
+
+.wrap{
+  max-width:940px;
+  margin:0 auto;
+  padding:2.5rem 1.5rem 4rem;
+  position:relative;
+  z-index:1;
+}
+
+/* === HEADER === */
+header{
+  text-align:center;
+  padding:3.5rem 0 2.5rem;
+  position:relative;
+}
+
+.arena-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  font-size:10px;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:1.5rem;
+  opacity:0;
+  animation:fadeDown .6s ease .1s forwards;
+}
+
+.eyebrow-line{
+  width:28px;height:1px;
+  background:linear-gradient(90deg, transparent, var(--muted));
+}
+.eyebrow-line:last-child{
+  background:linear-gradient(90deg, var(--muted), transparent);
+}
+
+h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3.5rem,10vw,7rem);
+  font-weight:400;
+  letter-spacing:.04em;
+  line-height:.95;
+  background:linear-gradient(135deg, #fff 0%, #b0a0ff 40%, #7b61ff 80%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:.3rem;
+  opacity:0;
+  animation:fadeUp .7s ease .25s forwards;
+}
+
+.h1-sub{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(1.4rem,4vw,2.5rem);
+  font-weight:400;
+  letter-spacing:.1em;
+  color:var(--muted);
+  opacity:0;
+  animation:fadeUp .7s ease .35s forwards;
+}
+
+.subtitle{
+  font-size:11px;
+  letter-spacing:.08em;
+  color:var(--muted);
+  margin-top:1rem;
+  opacity:0;
+  animation:fadeUp .7s ease .45s forwards;
+}
+
+.model-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:.8rem;
+  background:rgba(123,97,255,0.08);
+  border:1px solid rgba(123,97,255,0.2);
+  border-radius:4px;
+  padding:4px 14px;
+  font-size:10px;
+  letter-spacing:.15em;
+  color:#9b82ff;
+  opacity:0;
+  animation:fadeUp .7s ease .55s forwards;
+}
+
+.badge-dot{
+  width:5px;height:5px;
+  border-radius:50%;
+  background:var(--accent);
+  animation:pulseDot 2s ease-in-out infinite;
+}
+
+@keyframes pulseDot{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(123,97,255,.5)}
+  50%{opacity:.7;box-shadow:0 0 0 5px rgba(123,97,255,0)}
+}
+
+/* === INPUT CARD === */
+.input-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:2px;
+  padding:2rem;
+  margin-bottom:1.5rem;
+  position:relative;
+  overflow:hidden;
+  opacity:0;
+  animation:fadeUp .7s ease .65s forwards;
+}
+
+.input-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg, var(--accent), var(--accent2), var(--pro));
+}
+
+/* Corner accents */
+.card-corner{
+  position:absolute;
+  width:14px;height:14px;
+  pointer-events:none;
+}
+.card-corner.tl{top:8px;left:8px;border-top:1px solid var(--accent);border-left:1px solid var(--accent)}
+.card-corner.br{bottom:8px;right:8px;border-bottom:1px solid var(--accent);border-right:1px solid var(--accent)}
+
+.field{margin-bottom:1.2rem}
+.field:last-child{margin-bottom:0}
+
+label{
+  display:block;
+  font-size:9px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+
+input[type=text],select{
+  width:100%;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:2px;
+  padding:12px 16px;
+  color:var(--text);
+  font-family:'Azeret Mono',monospace;
+  font-size:13px;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s, background .2s;
+ 
+}
+
+input[type=text]:focus,select:focus{
+  border-color:rgba(123,97,255,.5);
+  background:var(--surface3);
+  box-shadow:0 0 0 3px rgba(123,97,255,.08);
+}
+
+input.side-a:focus{border-color:var(--pro-border);box-shadow:0 0 0 3px var(--pro-glow)}
+input.side-b:focus{border-color:var(--con-border);box-shadow:0 0 0 3px var(--con-glow)}
+
+select option{background:#12121c}
+
+/* === TOGGLE === */
+.sides-toggle{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:1.2rem;
+  cursor:pointer;
+  user-select:none;
+  padding:10px 14px;
+  border:1px solid var(--border);
+  border-radius:2px;
+  background:var(--surface2);
+  transition:border-color .2s, background .2s;
+}
+.sides-toggle:hover{
+  border-color:var(--border-hover);
+  background:var(--surface3);
+}
+
+.toggle-track{
+  position:relative;
+  width:36px;height:20px;
+  background:var(--surface3);
+  border-radius:10px;
+  border:1px solid var(--border);
+  transition:background .25s, border-color .25s;
+  flex-shrink:0;
+}
+.toggle-track.on{
+  background:var(--accent);
+  border-color:var(--accent);
+}
+.toggle-thumb{
+  position:absolute;
+  top:2px;left:2px;
+  width:14px;height:14px;
+  background:#fff;
+  border-radius:50%;
+  transition:transform .25s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 1px 4px rgba(0,0,0,.4);
+}
+.toggle-track.on .toggle-thumb{transform:translateX(16px)}
+
+.toggle-label{
+  font-size:11px;
+  letter-spacing:.04em;
+  color:var(--muted);
+}
+.toggle-label strong{color:var(--text);font-weight:500}
+
+/* === SIDES ROW === */
+.sides-row{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:end;
+  gap:12px;
+  margin-bottom:1.2rem;
+}
+
+.vs-badge{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.4rem;
+  letter-spacing:.1em;
+  color:var(--muted);
+  text-align:center;
+  padding-bottom:10px;
+}
+
+.bottom-row{
+  display:grid;
+  grid-template-columns:1fr 160px;
+  gap:12px;
+  align-items:end;
+}
+
+.btn-start{
+  width:100%;
+  padding:13px 20px;
+  border-radius:2px;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  font-family:'Azeret Mono',monospace;
+  font-size:12px;
+  letter-spacing:.12em;
+  font-weight:500;
+  cursor:pointer;
+  transition:all .2s;
+  text-transform:uppercase;
+  position:relative;
+  overflow:hidden;
+}
+
+.btn-start::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(135deg, rgba(255,255,255,.1), transparent);
+  opacity:0;
+  transition:opacity .2s;
+}
+.btn-start:hover:not(:disabled){
+  background:#9580ff;
+  transform:translateY(-2px);
+  box-shadow:0 8px 24px rgba(123,97,255,.3);
+}
+.btn-start:hover:not(:disabled)::after{opacity:1}
+.btn-start:active:not(:disabled){transform:translateY(0);box-shadow:none}
+.btn-start:disabled{opacity:.3;cursor:not-allowed}
+
+/* === STATUS & ERROR === */
+#status-bar{
+  display:none;
+  align-items:center;
+  gap:10px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:2px;
+  padding:10px 16px;
+  margin-bottom:1.2rem;
+  font-size:11px;
+  letter-spacing:.04em;
+  color:var(--muted);
+}
+#status-bar.visible{display:flex}
+
+.pulse{
+  width:6px;height:6px;
+  border-radius:50%;
+  background:var(--accent);
+  animation:pulseAnim 1.4s ease-in-out infinite;
+  flex-shrink:0;
+}
+@keyframes pulseAnim{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.3;transform:scale(.7)}
+}
+
+#error-box{
+  display:none;
+  background:rgba(255,77,109,.07);
+  border:1px solid rgba(255,77,109,.25);
+  border-radius:2px;
+  padding:.9rem 1.1rem;
+  margin-bottom:1.2rem;
+  font-size:11px;
+  color:var(--con);
+}
+#error-box.visible{display:block}
+
+/* === ROUND BADGE === */
+.round-badge{
+  text-align:center;
+  padding:1.6rem 0 .8rem;
+  position:relative;
+}
+.round-badge-inner{
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  font-size:9px;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.round-badge-line{
+  width:40px;height:1px;
+  background:var(--border);
+}
+
+/* === LIVE PAIR === */
+.live-pair{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:10px;
+}
+@media(max-width:600px){.live-pair{grid-template-columns:1fr}}
+
+.live-card{
+  border-radius:2px;
+  border:1px solid var(--border);
+  overflow:hidden;
+  background:var(--surface);
+  animation:cardIn .35s ease forwards;
+}
+.live-card.pro{border-color:var(--pro-border)}
+.live-card.con{border-color:var(--con-border)}
+
+@keyframes cardIn{
+  from{opacity:0;transform:translateY(12px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+
+.live-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface2);
+}
+
+.role-badge{
+  font-size:9px;
+  font-weight:500;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  padding:3px 10px;
+  border-radius:2px;
+}
+.live-card.pro .role-badge{
+  background:rgba(0,229,160,.1);
+  color:var(--pro);
+  border:1px solid rgba(0,229,160,.2);
+}
+.live-card.con .role-badge{
+  background:rgba(255,77,109,.1);
+  color:var(--con);
+  border:1px solid rgba(255,77,109,.2);
+}
+
+.live-status{
+  font-size:9px;
+  letter-spacing:.05em;
+  color:var(--muted);
+  margin-left:auto;
+  font-family:'Azeret Mono',monospace;
+}
+
+.think-section{
+  padding:12px 14px;
+  border-bottom:1px solid rgba(255,255,255,.03);
+  min-height:70px;
+}
+.think-title{
+  font-size:8px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted2);
+  margin-bottom:8px;
+}
+.think-bullets{list-style:none;display:flex;flex-direction:column;gap:5px}
+.think-bullet{
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.45;
+  display:flex;
+  gap:7px;
+  align-items:flex-start;
+  opacity:0;
+  animation:bulletSlide .3s ease forwards;
+}
+@keyframes bulletSlide{
+  from{opacity:0;transform:translateX(-8px)}
+  to{opacity:1;transform:translateX(0)}
+}
+.think-bullet .dot{flex-shrink:0;margin-top:2px;font-size:8px}
+.think-bullet.pro-bullet .dot{color:var(--pro)}
+.think-bullet.con-bullet .dot{color:var(--con)}
+
+.search-section{padding:6px 14px}
+.search-live{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:10px;
+  color:#6a9fd8;
+  letter-spacing:.02em;
+  opacity:0;
+  transition:opacity .3s;
+}
+.search-live.visible{opacity:1}
+.search-icon{font-size:11px}
+
+/* === PARALLEL TURN ROW === */
+.parallel-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:10px;
+}
+@media(max-width:600px){.parallel-row{grid-template-columns:1fr}}
+
+.turn-card{
+  border-radius:2px;
+  padding:1.1rem 1.25rem 1.25rem;
+  border:1px solid transparent;
+  opacity:0;
+  animation:fadeUp .45s ease forwards;
+  position:relative;
+  overflow:hidden;
+}
+.turn-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:1px;
+}
+.turn-card.pro{
+  background:var(--pro-dim);
+  border-color:var(--pro-border);
+}
+.turn-card.pro::before{background:linear-gradient(90deg, transparent, var(--pro), transparent)}
+.turn-card.con{
+  background:var(--con-dim);
+  border-color:var(--con-border);
+}
+.turn-card.con::before{background:linear-gradient(90deg, transparent, var(--con), transparent)}
+.turn-card.judge-card{
+  background:var(--judge-dim);
+  border-color:var(--judge-border);
+}
+.turn-card.judge-card::before{background:linear-gradient(90deg, transparent, var(--judge), transparent)}
+
+.turn-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+}
+.turn-card.pro .role-badge{
+  background:rgba(0,229,160,.1);
+  color:var(--pro);
+  border:1px solid rgba(0,229,160,.2);
+}
+.turn-card.con .role-badge{
+  background:rgba(255,77,109,.1);
+  color:var(--con);
+  border:1px solid rgba(255,77,109,.2);
+}
+.turn-card.judge-card .role-badge{
+  background:rgba(245,197,66,.1);
+  color:var(--judge);
+  border:1px solid rgba(245,197,66,.2);
+}
+
+.search-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.search-chip{
+  font-size:9px;
+  letter-spacing:.04em;
+  background:rgba(66,133,244,.08);
+  border:1px solid rgba(66,133,244,.15);
+  color:#6a9fd8;
+  border-radius:2px;
+  padding:2px 8px;
+}
+.search-chip::before{content:'⌕ '}
+
+.turn-content{
+  font-size:12px;
+  line-height:1.85;
+  color:#b0b0cc;
+  white-space:pre-wrap;
+  font-family:'Libre Baskerville',serif;
+  font-weight:400;
+}
+
+/* === JUDGE === */
+.judge-thinking{
+  border-radius:2px;
+  padding:1rem 1.25rem;
+  background:var(--surface);
+  border:1px solid var(--judge-border);
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:11px;
+  letter-spacing:.03em;
+  color:var(--muted);
+  animation:fadeUp .4s ease forwards;
+}
+
+/* === VERDICT === */
+#verdict-section{display:none;margin-top:2rem}
+#verdict-section.visible{display:block}
+
+.verdict-header-wrap{
+  text-align:center;
+  padding:1rem 0 1.5rem;
+  position:relative;
+}
+.verdict-eyebrow{
+  font-size:9px;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:.6rem;
+}
+.verdict-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.8rem;
+  letter-spacing:.08em;
+  color:var(--judge);
+  line-height:1;
+}
+.verdict-underline{
+  width:60px;height:2px;
+  background:linear-gradient(90deg, transparent, var(--judge), transparent);
+  margin:.8rem auto 0;
+}
+
+.divider{
+  border:none;
+  border-top:1px solid var(--border);
+  margin:1.5rem 0;
+}
+
+/* === ANIMATIONS === */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(16px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes fadeDown{
+  from{opacity:0;transform:translateY(-10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* === FOOTER === */
+footer{
+  text-align:center;
+  padding:2rem 0 1rem;
+  font-size:9px;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:var(--muted2);
+}
+
+/* Scan line effect on cards */
+@keyframes scanline{
+  0%{transform:translateY(-100%)}
+  100%{transform:translateY(400%)}
+}
+
+/* Hover glow on live cards */
+.live-card.pro:hover{box-shadow:0 0 30px var(--pro-glow)}
+.live-card.con:hover{box-shadow:0 0 30px var(--con-glow)}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--muted2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="arena-eyebrow">
+    <div class="eyebrow-line"></div>
+    AI Debate Arena
+    <div class="eyebrow-line"></div>
+  </div>
+  <h1>LET THE</h1>
+  <div class="h1-sub">Agents Argue</div>
+  <p class="subtitle">Two AI agents debate simultaneously — in real time</p>
+  <div class="model-badge">
+    <div class="badge-dot"></div>
+    Qwen3 via OpenRouter · Free tier
+  </div>
+</header>
+
+<div class="input-card">
+  <div class="card-corner tl"></div>
+  <div class="card-corner br"></div>
+
+  <div class="field">
+    <label>Debate topic</label>
+    <input type="text" id="topic" placeholder="e.g. Who is the greatest football player in history?" autocomplete="off"/>
+  </div>
+
+  <div class="sides-toggle" onclick="toggleSides()">
+    <div class="toggle-track" id="sides-track"><div class="toggle-thumb"></div></div>
+    <span class="toggle-label"><strong>Assign custom sides</strong> — define who argues what</span>
+  </div>
+
+  <div id="sides-row" class="sides-row" style="display:none">
+    <div class="field" style="margin:0">
+      <label>Side A</label>
+      <input type="text" id="side_a" class="side-a" placeholder="e.g. Cristiano Ronaldo"/>
+    </div>
+    <div class="vs-badge">VS</div>
+    <div class="field" style="margin:0">
+      <label>Side B</label>
+      <input type="text" id="side_b" class="side-b" placeholder="e.g. Lionel Messi"/>
+    </div>
+  </div>
+
+  <div class="bottom-row">
+    <div class="field" style="margin:0">
+      <label>Rounds</label>
+      <select id="rounds">
+        <option value="1">1 round — fastest</option>
+        <option value="2" selected>2 rounds — balanced</option>
+        <option value="3">3 rounds — full debate</option>
+      </select>
+    </div>
+    <div>
+      <button class="btn-start" id="start-btn" onclick="startDebate()">↳ Start Debate</button>
+    </div>
+  </div>
+</div>
+
+<div id="error-box"></div>
+<div id="status-bar"><div class="pulse"></div><span id="status-text">Initializing agents...</span></div>
+<div id="debate-feed"></div>
+
+<div id="verdict-section">
+  <hr class="divider"/>
+  <div class="verdict-header-wrap">
+    <div class="verdict-eyebrow">Final Decision</div>
+    <div class="verdict-title">Judge's Verdict</div>
+    <div class="verdict-underline"></div>
+  </div>
+  <div id="verdict-card" class="turn-card judge-card"></div>
+</div>
+
+<footer>Qwen3-30B · OpenRouter · Parallel agents · Free tier</footer>
+</div>
+
+<script>
+let sidesEnabled = false;
+let currentSideA = 'Pro side';
+let currentSideB = 'Con side';
+const roundBuffer = {};
+
+function toggleSides() {
+  sidesEnabled = !sidesEnabled;
+  document.getElementById('sides-track').classList.toggle('on', sidesEnabled);
+  const row = document.getElementById('sides-row');
+  if (sidesEnabled) {
+    row.style.display = 'grid';
+    row.style.opacity = '0';
+    row.style.transform = 'translateY(-8px)';
+    requestAnimationFrame(() => {
+      row.style.transition = 'opacity .3s ease, transform .3s ease';
+      row.style.opacity = '1';
+      row.style.transform = 'translateY(0)';
+    });
+  } else {
+    row.style.opacity = '0';
+    setTimeout(() => { row.style.display = 'none'; }, 280);
+  }
+}
+
+function getSides() {
+  if (!sidesEnabled) return { a: 'Pro side', b: 'Con side' };
+  return {
+    a: document.getElementById('side_a').value.trim() || 'Pro side',
+    b: document.getElementById('side_b').value.trim() || 'Con side'
+  };
+}
+
+function setStatus(t) {
+  document.getElementById('status-bar').classList.add('visible');
+  document.getElementById('status-text').textContent = t;
+}
+function hideStatus() { document.getElementById('status-bar').classList.remove('visible'); }
+function showError(m) {
+  const e = document.getElementById('error-box');
+  e.textContent = '⚠  ' + m;
+  e.classList.add('visible');
+}
+function hideError() { document.getElementById('error-box').classList.remove('visible'); }
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+}
+
+function addRoundBadge(round, total) {
+  const el = document.createElement('div');
+  el.className = 'round-badge';
+  el.innerHTML = `
+    <div class="round-badge-inner">
+      <div class="round-badge-line"></div>
+      Round ${round} of ${total}
+      <div class="round-badge-line"></div>
+    </div>`;
+  el.style.opacity = '0';
+  el.style.animation = 'fadeUp .4s ease forwards';
+  document.getElementById('debate-feed').appendChild(el);
+}
+
+function createLivePair(sideA, sideB) {
+  removeLivePair();
+  const pair = document.createElement('div');
+  pair.className = 'live-pair';
+  pair.id = 'live-pair';
+
+  for (const role of ['pro', 'con']) {
+    const label = role === 'pro' ? sideA : sideB;
+    const card = document.createElement('div');
+    card.className = `live-card ${role}`;
+    card.id = `live-${role}`;
+    card.style.animationDelay = role === 'con' ? '.08s' : '0s';
+    card.innerHTML = `
+      <div class="live-header">
+        <span class="role-badge">${esc(label)}</span>
+        <span class="live-status" id="lstatus-${role}">⊙ thinking</span>
+      </div>
+      <div class="think-section">
+        <div class="think-title">Live strategy</div>
+        <ul class="think-bullets" id="bullets-${role}"></ul>
+      </div>
+      <div class="search-section">
+        <div class="search-live" id="search-live-${role}">
+          <span class="search-icon">⌕</span>
+          <span id="search-query-${role}"></span>
+        </div>
+      </div>`;
+    pair.appendChild(card);
+  }
+
+  document.getElementById('debate-feed').appendChild(pair);
+  pair.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function removeLivePair() {
+  const el = document.getElementById('live-pair');
+  if (el) {
+    el.style.transition = 'opacity .3s ease';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 300);
+  }
+}
+
+function addBullet(role, bullet) {
+  const list = document.getElementById(`bullets-${role}`);
+  if (!list) return;
+  const clean = bullet.replace(/^[•·]\s*/, '');
+  const li = document.createElement('li');
+  li.className = `think-bullet ${role}-bullet`;
+  li.innerHTML = `<span class="dot">▸</span><span>${esc(clean)}</span>`;
+  list.appendChild(li);
+  li.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showLiveSearch(role, query) {
+  const el = document.getElementById(`search-live-${role}`);
+  const q = document.getElementById(`search-query-${role}`);
+  if (!el || !q) return;
+  q.textContent = `"${query}"`;
+  el.classList.add('visible');
+  const status = document.getElementById(`lstatus-${role}`);
+  if (status) status.textContent = '⌕ searching';
+}
+
+function markLiveDone(role) {
+  const status = document.getElementById(`lstatus-${role}`);
+  if (status) {
+    status.textContent = '✓ done';
+    status.style.color = role === 'pro' ? 'var(--pro)' : 'var(--con)';
+  }
+}
+
+function addTurn(role, round, content, searches, label) {
+  if (!roundBuffer[round]) roundBuffer[round] = {};
+  roundBuffer[round][role] = { content, searches, label };
+  markLiveDone(role);
+
+  if (roundBuffer[round].pro && roundBuffer[round].con) {
+    setTimeout(() => {
+      removeLivePair();
+      setTimeout(() => {
+        const row = document.createElement('div');
+        row.className = 'parallel-row';
+
+        for (const r of ['pro', 'con']) {
+          const d = roundBuffer[round][r];
+          const chips = d.searches.length
+            ? `<div class="search-chips">${d.searches.map(q => `<span class="search-chip">${esc(q)}</span>`).join('')}</div>`
+            : '';
+          const card = document.createElement('div');
+          card.className = `turn-card ${r}`;
+          card.style.animationDelay = r === 'con' ? '.1s' : '0s';
+          card.innerHTML = `
+            <div class="turn-header"><span class="role-badge">${esc(d.label)}</span></div>
+            ${chips}
+            <div class="turn-content">${esc(d.content)}</div>`;
+          row.appendChild(card);
+        }
+
+        document.getElementById('debate-feed').appendChild(row);
+        row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 350);
+    }, 700);
+  }
+}
+
+function addVerdict(content) {
+  const jt = document.getElementById('judge-thinking-el');
+  if (jt) {
+    jt.style.transition = 'opacity .3s';
+    jt.style.opacity = '0';
+    setTimeout(() => jt.remove(), 300);
+  }
+  const card = document.getElementById('verdict-card');
+  card.style.animation = 'fadeUp .5s ease forwards';
+  card.innerHTML = `
+    <div class="turn-header"><span class="role-badge">Judge</span></div>
+    <div class="turn-content">${esc(content)}</div>`;
+  document.getElementById('verdict-section').classList.add('visible');
+  setTimeout(() => {
+    document.getElementById('verdict-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+function startDebate() {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) { document.getElementById('topic').focus(); return; }
+
+  const rounds = document.getElementById('rounds').value;
+  const { a: sideA, b: sideB } = getSides();
+  currentSideA = sideA; currentSideB = sideB;
+
+  const feed = document.getElementById('debate-feed');
+  feed.style.transition = 'opacity .25s';
+  feed.style.opacity = '0';
+  setTimeout(() => {
+    feed.innerHTML = '';
+    feed.style.opacity = '1';
+  }, 250);
+
+  document.getElementById('verdict-section').classList.remove('visible');
+  document.getElementById('start-btn').disabled = true;
+  Object.keys(roundBuffer).forEach(k => delete roundBuffer[k]);
+  hideError();
+
+  const url = `/debate?topic=${encodeURIComponent(topic)}&rounds=${rounds}&side_a=${encodeURIComponent(sideA)}&side_b=${encodeURIComponent(sideB)}`;
+  const es = new EventSource(url);
+
+  es.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    const d = msg.data;
+
+    switch (msg.type) {
+      case 'round_start':
+        addRoundBadge(d.round, d.total);
+        setStatus(`Round ${d.round} — agents arguing in parallel...`);
+        break;
+
+      case 'agents_start':
+        createLivePair(d.side_a, d.side_b);
+        break;
+
+      case 'think':
+        addBullet(d.role, d.bullet);
+        break;
+
+      case 'search':
+        showLiveSearch(d.role, d.query);
+        break;
+
+      case 'turn':
+        addTurn(d.role, d.round, d.content, d.searches, d.label);
+        break;
+
+      case 'judge_start': {
+        const jt = document.createElement('div');
+        jt.className = 'judge-thinking';
+        jt.id = 'judge-thinking-el';
+        jt.innerHTML = `
+          <div class="pulse" style="background:var(--judge)"></div>
+          <span>Judge is weighing both sides...</span>`;
+        document.getElementById('debate-feed').appendChild(jt);
+        jt.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        setStatus('Judge deliberating...');
+        break;
+      }
+
+      case 'verdict':
+        addVerdict(d.content);
+        hideStatus();
+        break;
+
+      case 'retry': {
+        const el = document.getElementById(`lstatus-${d.role}`);
+        if (el) {
+          el.textContent = `rate limited — retrying in ${d.delay}s`;
+          el.style.color = 'var(--judge)';
+        }
+        setStatus(`Rate limit — retrying in ${d.delay}s...`);
+        break;
+      }
+
+      case 'agent_error':
+        showError(`Error from ${d.role}: ${d.error}`);
+        hideStatus();
+        document.getElementById('start-btn').disabled = false;
+        es.close();
+        break;
+
+      case 'round_error':
+        showError('A round failed. Try again in a moment.');
+        hideStatus();
+        document.getElementById('start-btn').disabled = false;
+        es.close();
+        break;
+
+      case 'done':
+      case 'end':
+        hideStatus();
+        document.getElementById('start-btn').disabled = false;
+        es.close();
+        break;
+    }
+  };
+
+  es.onerror = () => {
+    hideStatus();
+    showError('Connection error — check your OPENROUTER_API_KEY and try again.');
+    document.getElementById('start-btn').disabled = false;
+    es.close();
+  };
+}
+
+document.getElementById('topic').addEventListener('keydown', e => {
+  if (e.key === 'Enter') startDebate();
+});
+</script>
+</body>
+</html>
